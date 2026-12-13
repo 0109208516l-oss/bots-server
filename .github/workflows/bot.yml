@@ -1,0 +1,26 @@
+name: bot-command
+on:
+  workflow_dispatch:
+    inputs:
+      command:
+        description: الأمر اللي البوتات تنفّذه
+        required: true
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the command on every bot
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          BOT_MODEL: gemini-4-hydrogen
+        run: python3 run.py "${{ inputs.command }}"
+      - name: Save the results back to the repo
+        run: |
+          git config user.name "bot-runner"
+          git config user.email "bot-runner@users.noreply.github.com"
+          git add outbox bots
+          git commit -m "result: ${{ inputs.command }}" || echo "nothing to commit"
+          git push
